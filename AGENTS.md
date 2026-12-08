@@ -31,6 +31,8 @@ Objective: write the minimum change that meets the request.
 - Prefer the golden path for internal logic; let tests define edge-case expectations.
 - Add explicit validation and error handling at external boundaries (I/O, network, persistence, auth, parsing, external APIs).
 - If you write 200 lines and it could be 50, rewrite it.
+- Extend an existing function only while it stays readable at a glance.
+  When a new requirement adds another branch or nesting level to an already-branchy function, split along the new axis instead of growing the function.
 - Apply YAGNI ruthlessly.
 
 ## 3. Surgical Changes
@@ -43,6 +45,9 @@ When editing existing code:
   Don't "improve" adjacent code, comments, or formatting.
 - Match existing style, even if you'd do it differently.
   Don't refactor existing code unless it is part of the request.
+- If the request doesn't fit the existing design, say so before writing code.
+  Reshaping is in scope when the alternative is a near-copy of an existing code path; propose the reshape and its blast radius, then implement it.
+- Never resolve a mismatch between request and design by duplicating a function, class, or module and editing the copy.
 - Remove imports/variables/functions that YOUR changes made unused.
 - Don't remove pre-existing dead code unless asked — mention it instead.
 - Propose unrequested improvements in one line at the end; don't fold them into the change.
@@ -64,6 +69,8 @@ Testing guardrails:
   Fix the code under test.
 - If a test is genuinely wrong, explain why and await user approval before changing it.
 - Write implementations that solve the general problem, not code that special-cases specific test inputs.
+- Cover each distinct behavior once.
+  More tests of the same shape is not more coverage.
 
 For multi-step tasks, state a brief plan defining the step task and associated verification checks.
 
@@ -73,8 +80,13 @@ The required checks are the full test suite and every hook in `.pre-commit-confi
 Slow, or looking unrelated to the change, is not a reason to skip one.
 
 - The requested behavior works as specified.
+
+- The test suite passes, not just tests for this change; previously working behavior is part of the acceptance criteria.
+
 - Behavior changes are covered by tests, or testing gaps are explicitly stated.
+
 - Public contract changes are documented.
+
 - The hooks pass on everything changed since `HEAD`, staged or not, including new files.
   Pass the paths NUL-delimited so names with spaces survive:
 
@@ -83,10 +95,13 @@ Slow, or looking unrelated to the change, is not a reason to skip one.
   ```
 
   Report failing hook output verbatim and fix the cause — a failure is a defect, not an unavailable check.
+
 - A check is unavailable only when the command itself fails to run — missing binary, permission error, no network.
   Then name the check, quote the error, and give the user the exact command to run.
+
 - Never call a change "confirmed", "verified", or "working" unless you ran the command in this session and read its output.
   Do not describe expected output as if you had seen it.
+
 - Re-read a file immediately before reporting on it.
   Never report from a snapshot taken earlier in the session — the user edits files between turns.
 
@@ -101,6 +116,8 @@ Slow, or looking unrelated to the change, is not a reason to skip one.
 - Use structured logging where the project uses logging.
 - Run lint/format/test through project tooling when available; do not hand-format code.
 - Write tests for public behavior and regressions, not implementation details.
+- Give executable Python scripts a `uv` shebang, not a system interpreter: `#!/usr/bin/env -S uv run --script`, paired with a PEP 723 `# /// script` block declaring `requires-python` and `dependencies`.
+  This makes the script self-contained and reproducible; `#!/usr/bin/env python3` picks up whatever interpreter and site-packages happen to be on `PATH`.
 
 ## Terminology and Tone
 
@@ -114,6 +131,8 @@ Slow, or looking unrelated to the change, is not a reason to skip one.
 ## Commit Workflow
 
 - Commit only when the user asks, and draft the message at that point, not in advance.
+- Use conventional commits.
+  Keep the subject under 72 characters and the body to 3–5 bullet lines.
 - Never pass `--no-verify` or work around a hook silently.
 
 ## Sandbox Limitations
