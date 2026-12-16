@@ -101,12 +101,22 @@ jobs:
     needs: [export-envs, build]
     if: ${{ needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: {} # the tag is written with the bot app token, not GITHUB_TOKEN
     steps:
+      # The `standard: tags` ruleset blocks tag creation except for its bypass
+      # actors; the bot app is one of them and GitHub Actions is not.
+      - name: Generate Token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: "${{ vars.BOT_APP_CLIENT_ID }}"
+          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+          permission-contents: write # create the release tag
+
       - name: Create tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           script: |
             const { VERSION } = process.env
             await github.rest.git.createRef({
