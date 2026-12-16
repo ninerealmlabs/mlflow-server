@@ -13,10 +13,10 @@ permissions: {} # each job opts in to what it needs
 
 # yamllint disable rule:colons
 env: # define 'static' vars here
-  platforms:   "linux/amd64,linux/arm64"
+  platforms: "linux/amd64,linux/arm64"
   gh_registry: ghcr.io/ninerealmlabs
   # d_registry:  docker.io/ninerealmlabs
-  owner:       ninerealmlabs
+  owner: ninerealmlabs
 # yamllint enable
 
 jobs:
@@ -29,11 +29,11 @@ jobs:
       contents: read
     outputs:
       # yamllint disable rule:colons
-      platforms:   ${{ env.platforms }}
+      platforms: ${{ env.platforms }}
       gh_registry: ${{ env.gh_registry }}
       # d_registry:  ${{ env.d_registry }}
-      owner:       ${{ env.owner }}
-      version:     ${{ steps.version.outputs.version }}
+      owner: ${{ env.owner }}
+      version: ${{ steps.version.outputs.version }}
       # yamllint enable
     steps:
       - run: echo "Exposing env vars to downstream jobs 📬"
@@ -81,18 +81,18 @@ jobs:
     permissions:
       contents: read
       packages: write # push image + buildcache to ghcr.io
-    uses: ./.github/workflows/2-build-test-tag.yaml
+    uses: $/.github/workflows/2-build-test-tag.yaml
     with:
       # yamllint disable rule:colons
-      source_image:   python                                      # <-- UPDATE ###
-      source_tag:     3.13-slim-trixie                            # <-- UPDATE ###
+      source_image: python # <-- UPDATE ###
+      source_tag: 3.13-slim-trixie # <-- UPDATE ###
       # source_digest:  ''                                        # <-- UPDATE ###
-      image_name:     mlflow-server
-      platforms:      ${{ needs.export-envs.outputs.platforms }}
-      gh_registry:    ${{ needs.export-envs.outputs.gh_registry }}
+      image_name: mlflow-server
+      platforms: ${{ needs.export-envs.outputs.platforms }}
+      gh_registry: ${{ needs.export-envs.outputs.gh_registry }}
       # d_registry:     ${{ inputs.d_registry }}
-      owner:          ${{ needs.export-envs.outputs.owner }}
-      version:        ${{ needs.export-envs.outputs.version }}
+      owner: ${{ needs.export-envs.outputs.owner }}
+      version: ${{ needs.export-envs.outputs.version }}
       # yamllint enable
     # no `secrets: inherit` -- the callee only uses GITHUB_TOKEN, which is
     # always available to called workflows
@@ -101,12 +101,22 @@ jobs:
     needs: [export-envs, build]
     if: ${{ needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: {} # the tag is written with the bot app token, not GITHUB_TOKEN
     steps:
+      # The `standard: tags` ruleset blocks tag creation except for its bypass
+      # actors; the bot app is one of them and GitHub Actions is not.
+      - name: Generate Token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: "${{ vars.BOT_APP_CLIENT_ID }}"
+          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+          permission-contents: write # create the release tag
+
       - name: Create tag
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           script: |
             const { VERSION } = process.env
             await github.rest.git.createRef({
