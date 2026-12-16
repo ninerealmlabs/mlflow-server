@@ -18,12 +18,12 @@ on: # yamllint disable-line rule:truthy
         description: Tag of source image
         required: false
         type: string
-        default: '3.13-slim-trixie' # doesn't actually pass default; hacked in in called action
+        default: "3.13-slim-trixie" # doesn't actually pass default; hacked in in called action
       source_digest:
         description: Digest of source image
         required: false
         type: string
-        default: '' # doesn't actually pass default; hacked in in called action
+        default: "" # doesn't actually pass default; hacked in in called action
       image_name:
         description: Image name
         required: true
@@ -63,12 +63,12 @@ on: # yamllint disable-line rule:truthy
         description: Tag of source image
         required: false
         type: string
-        default: 'latest' # doesn't actually pass default; hacked in in called action
+        default: "latest" # doesn't actually pass default; hacked in in called action
       source_digest:
         description: Digest of source image
         required: false
         type: string
-        default: '' # doesn't actually pass default; hacked in in called action
+        default: "" # doesn't actually pass default; hacked in in called action
       image_name:
         description: Image name
         required: true
@@ -126,15 +126,15 @@ jobs:
 
       - name: Build Image 🛠
         id: build
-        uses: ./.github/actions/build-image-action
+        uses: $/.github/actions/build-image-action
         with:
           # yamllint disable rule:colons
-          source_image:   ${{ inputs.source_image }}
-          source_tag:     ${{ inputs.source_tag }}
-          source_digest:  ${{ inputs.source_digest }}
-          image_name:     ${{ inputs.image_name }}
-          platforms:      ${{ inputs.platforms }}
-          gh_registry:    ${{ inputs.gh_registry }}
-          owner:          ${{ inputs.owner }}
-          version:        ${{ inputs.version }}
+          source_image: ${{ inputs.source_image }}
+          source_tag: ${{ inputs.source_tag }}
+          source_digest: ${{ inputs.source_digest }}
+          image_name: ${{ inputs.image_name }}
+          platforms: ${{ inputs.platforms }}
+          gh_registry: ${{ inputs.gh_registry }}
+          owner: ${{ inputs.owner }}
+          version: ${{ inputs.version }}
           # yamllint enable
