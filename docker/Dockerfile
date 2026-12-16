@@ -1,4 +1,4 @@
-ARG SOURCE_IMAGE=python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+ARG SOURCE_IMAGE=python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 # hadolint ignore=DL3006
 FROM ${SOURCE_IMAGE}
 
